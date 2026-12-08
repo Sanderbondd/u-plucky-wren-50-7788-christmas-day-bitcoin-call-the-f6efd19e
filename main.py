@@ -4,9 +4,11 @@
 Writes a short, self-composed English Bitcoin outlook to
 $MAKEFUN_OUTPUT_DIR/entry.txt (default /output). Python stdlib only,
 no network access. The text is embedded here so the program is fully
-self-contained and reproducible.
+self-contained and reproducible. Use --print to print the entry to
+stdout instead of writing a file.
 """
 
+import argparse
 import os
 import sys
 
@@ -42,10 +44,24 @@ def gate_check(text):
 
 
 def main():
+    parser = argparse.ArgumentParser(
+        description="Write the Christmas Day Bitcoin call to entry.txt."
+    )
+    parser.add_argument(
+        "--print",
+        action="store_true",
+        dest="print_only",
+        help="print the entry text to stdout instead of writing entry.txt",
+    )
+    args = parser.parse_args()
     ok, msg = gate_check(ENTRY)
     if not ok:
         print(f"gate check failed: {msg}", file=sys.stderr)
         return 1
+    if args.print_only:
+        print(ENTRY)
+        print(msg)
+        return 0
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, "entry.txt")
